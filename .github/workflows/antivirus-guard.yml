@@ -1,0 +1,23 @@
+name: Antivirus Guard
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  antivirus-scan:
+    name: Antivirus Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Run Antivirus Guard
+        run: node scripts/antivirus-guard.mjs
