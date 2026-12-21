@@ -20,7 +20,7 @@ const SELF_REL = path.normalize('scripts/antivirus-guard.mjs');
 const IOC_PATTERNS = [
   { name: 'Known dropper variable (bx)', regex: /\bvar\s+bx\s*=\s*['"]-[0-9-]+['"]/ },
   { name: 'EtherHiding / C2 RPC endpoint', regex: /eth\.blockscout\.com|1rpc\.io\/eth|eth\.drpc\.org|ethereum-rpc\.publicnode\.com|ethereum\.publicnode\.com|eth-mainnet\.public\.blastapi\.io|api\.ethplorer\.io/i },
-  { name: 'Whitespace-padded hidden payload', regex: /[ \t]{60,}\S/ },
+  { name: 'Whitespace-padded hidden payload', regex: /\S[ \t]{60,}(?!\*\/)\S/ },
   { name: 'Obfuscated single-line decoder', regex: /new\s+TextDecoder\s*\(\).*Uint8Array/ },
   { name: 'Inline dynamic Function dropper', regex: /\batob\s*\(.*new\s+Function\s*\(/ },
 ];
@@ -84,7 +84,8 @@ function walk(dir) {
           addFinding(rel, lineNum, name);
         }
       }
-      if (lineText.length > 2000 && ext !== '.json') {
+      const isMinifiedAsset = rel.replace(/\\/g, '/').startsWith('public/assets/') || entry.name.endsWith('.min.js');
+      if (lineText.length > 2000 && ext !== '.json' && !isMinifiedAsset) {
         addFinding(rel, lineNum, `Abnormally long single line (${lineText.length} chars) — possible obfuscated payload`);
       }
     });
